@@ -6,7 +6,6 @@ from typing import Any
 
 from repopilot.providers.base import LLMProvider
 
-
 MAX_DIFF_CHARS = 20_000
 MAX_EVIDENCE_CHARS = 30_000
 
@@ -294,7 +293,7 @@ def generate_patch_proposal(
         safe_path = _validate_path(path)
 
         if not isinstance(content, str):
-            raise ValueError(
+            raise TypeError(
                 f"Source content for {safe_path} must be text."
             )
 

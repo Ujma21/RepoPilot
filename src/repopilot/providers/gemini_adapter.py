@@ -30,6 +30,7 @@ class GeminiAdapter(LLMProvider):
             "GEMINI_MODEL", "gemini-3.8-flash"
         )
         self.client = genai.Client(api_key=resolved_key)
+        self.last_usage: dict[str, Any] = {}
 
     @staticmethod
     def _convert_messages(
@@ -128,6 +129,11 @@ class GeminiAdapter(LLMProvider):
                 response_mime_type="application/json",
             ),
         )
+
+        usage = getattr(response, "usage_metadata", None)
+        total_tokens = getattr(usage, "total_token_count", None)
+        self.last_usage = ({"total_tokens": total_tokens}
+                           if isinstance(total_tokens, int) else {})
 
         text = response.text
         if not text:

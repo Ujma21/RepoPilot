@@ -36,13 +36,13 @@ def test_detects_syntax_error_and_location():
 
 
 def test_detects_common_failure_signatures():
-    log = "\n".join([
-        "OOMKilled",
-        "FAILED tests/test_example.py::test_value",
-        "error: pathspec 'missing.txt' did not match any file",
-        "Permission denied",
-        "FileNotFoundError: config.yml",
-    ])
+    log = (
+        "OOMKilled\n"
+        "FAILED tests/test_example.py::test_value\n"
+        "error: pathspec 'missing.txt' did not match any file\n"
+        "Permission denied\n"
+        "FileNotFoundError: config.yml"
+    )
 
     types = {signal.type for signal in parse_log(log)}
 
@@ -77,14 +77,12 @@ def test_log_size_is_bounded():
     assert signals == []
 
 def test_deduplicates_repeated_missing_module_error():
-    log = "\n".join([
+    log = (
         'echo "ModuleNotFoundError: No module named '
-        "'repopilot_test_missing'\"",
-        'ModuleNotFoundError: No module named '
-        "'repopilot_test_missing'",
-        'ModuleNotFoundError: No module named '
-        "'repopilot_test_missing'",
-    ])
+        "'repopilot_test_missing'\"\n"
+        "ModuleNotFoundError: No module named 'repopilot_test_missing'\n"
+        "ModuleNotFoundError: No module named 'repopilot_test_missing'"
+    )
 
     signals = parse_log(log)
 
@@ -98,10 +96,10 @@ def test_deduplicates_repeated_missing_module_error():
 
 
 def test_keeps_distinct_missing_modules():
-    log = "\n".join([
-        "ModuleNotFoundError: No module named 'requests'",
-        "ModuleNotFoundError: No module named 'yaml'",
-    ])
+    log = (
+        "ModuleNotFoundError: No module named 'requests'\n"
+        "ModuleNotFoundError: No module named 'yaml'"
+    )
 
     signals = parse_log(log)
 

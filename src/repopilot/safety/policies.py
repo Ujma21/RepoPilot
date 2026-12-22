@@ -1,7 +1,6 @@
 
 from dataclasses import dataclass, field
 
-
 DEFAULT_MAX_STEPS = 5
 DEFAULT_MAX_TOOL_CALLS = 20
 
@@ -17,6 +16,7 @@ class SafetyPolicy:
             "read_repo_file",
             "fetch_ci_run",
             "fetch_ci_logs",
+            "repair_ci_run",
         })
     )
     max_steps: int = DEFAULT_MAX_STEPS

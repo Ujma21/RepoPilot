@@ -5,7 +5,7 @@ import base64
 import io
 import os
 import zipfile
-from typing import Any
+from typing import Any, Self
 from urllib.parse import quote, urlparse
 
 import httpx
@@ -192,42 +192,41 @@ class GitHubClient:
                     timeout=30.0,
                     follow_redirects=False,
                     headers={"User-Agent": "RepoPilot"},
-                ) as download_client:
-                    with download_client.stream(
-                        "GET", location
-                    ) as downloaded:
-                        if not downloaded.is_success:
+                ) as download_client, download_client.stream(
+                    "GET", location
+                ) as downloaded:
+                    if not downloaded.is_success:
+                        raise GitHubAPIError(
+                            "Log download returned HTTP "
+                            f"{downloaded.status_code}."
+                        )
+
+                    content_length = downloaded.headers.get(
+                        "content-length"
+                    )
+                    if content_length:
+                        try:
+                            declared_size = int(content_length)
+                        except ValueError:
+                            declared_size = 0
+
+                        if declared_size > self.MAX_LOG_ARCHIVE_BYTES:
                             raise GitHubAPIError(
-                                "Log download returned HTTP "
-                                f"{downloaded.status_code}."
+                                "Job log download exceeds the size limit."
                             )
 
-                        content_length = downloaded.headers.get(
-                            "content-length"
-                        )
-                        if content_length:
-                            try:
-                                declared_size = int(content_length)
-                            except ValueError:
-                                declared_size = 0
+                    download_buffer = bytearray()
+                    for chunk in downloaded.iter_bytes():
+                        download_buffer.extend(chunk)
+                        if (
+                            len(download_buffer)
+                            > self.MAX_LOG_ARCHIVE_BYTES
+                        ):
+                            raise GitHubAPIError(
+                                "Job log download exceeds the size limit."
+                            )
 
-                            if declared_size > self.MAX_LOG_ARCHIVE_BYTES:
-                                raise GitHubAPIError(
-                                    "Job log download exceeds the size limit."
-                                )
-
-                        download_buffer = bytearray()
-                        for chunk in downloaded.iter_bytes():
-                            download_buffer.extend(chunk)
-                            if (
-                                len(download_buffer)
-                                > self.MAX_LOG_ARCHIVE_BYTES
-                            ):
-                                raise GitHubAPIError(
-                                    "Job log download exceeds the size limit."
-                                )
-
-                        downloaded_bytes = bytes(download_buffer)
+                    downloaded_bytes = bytes(download_buffer)
 
             except httpx.TimeoutException as exc:
                 raise GitHubNetworkError(
@@ -365,7 +364,7 @@ class GitHubClient:
         if self._owns_client:
             self._client.close()
 
-    def __enter__(self) -> "GitHubClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

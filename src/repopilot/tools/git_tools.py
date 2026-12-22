@@ -4,8 +4,6 @@ from pathlib import Path
 from typing import Any
 
 from repopilot.tools.ci_tools import (
-    FETCH_CI_LOGS_TOOL,
-    FETCH_CI_RUN_TOOL,
     fetch_ci_logs,
     fetch_ci_run,
 )
@@ -122,10 +120,7 @@ def _is_sensitive_path(relative_path: Path) -> bool:
     if name.startswith(".env."):
         return True
 
-    if relative_path.suffix.lower() in BLOCKED_SUFFIXES:
-        return True
-
-    return False
+    return relative_path.suffix.lower() in BLOCKED_SUFFIXES
 
 
 def git_status() -> dict[str, Any]:

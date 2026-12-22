@@ -2,7 +2,7 @@
 import json
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -29,22 +29,18 @@ class Tracer:
     def __init__(self) -> None:
         self.steps: list[AgentStep] = []
         self.started_at = time.monotonic()
-        self.run_id = datetime.now(timezone.utc).strftime(
+        self.run_id = datetime.now(UTC).strftime(
             "%Y%m%dT%H%M%S_%fZ"
         )
 
     def _record(self, event_type: str, **kwargs: Any) -> None:
-        try:
-            step = AgentStep(
-                step_number=len(self.steps) + 1,
-                timestamp=datetime.now(timezone.utc).isoformat(),
-                type=event_type,
-                **kwargs,
-            )
-            self.steps.append(step)
-        except Exception:
-            # Observability must not interrupt agent execution.
-            pass
+        step = AgentStep(
+            step_number=len(self.steps) + 1,
+            timestamp=datetime.now(UTC).isoformat(),
+            type=event_type,
+            **kwargs,
+        )
+        self.steps.append(step)
 
     def record_llm_call(
         self,

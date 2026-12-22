@@ -1,13 +1,11 @@
 
+import json
 from types import SimpleNamespace
 
 import pytest
 
 from repopilot.providers.base import LLMProvider
 from repopilot.providers.gemini_adapter import GeminiAdapter
-
-
-import json
 
 
 def test_provider_interface_requires_both_methods():

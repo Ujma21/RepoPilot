@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from repopilot.integrations.github_client import GitHubClient
-
+from repopilot.integrations.github_client import GitHubAPIError, GitHubClient
 
 MAX_FAILED_JOBS_TO_INSPECT = 5
 MAX_EXCERPT_CHARS = 6_000
@@ -118,7 +117,7 @@ def fetch_ci_run(arguments: dict[str, Any]) -> dict[str, Any]:
                         "job_name": job.get("name", "Unknown job"),
                         "logs": excerpt,
                     })
-                except Exception as exc:
+                except (GitHubAPIError, OSError, ValueError) as exc:
                     # Preserve run/job metadata if one log download fails.
                     excerpts.append({
                         "job_id": job_id,
@@ -133,7 +132,7 @@ def fetch_ci_run(arguments: dict[str, Any]) -> dict[str, Any]:
             "log_excerpts": excerpts,
         }
 
-    except Exception as exc:
+    except (GitHubAPIError, OSError, ValueError) as exc:
         return {
             "success": False,
             "error": f"{type(exc).__name__}: {exc}",
@@ -170,7 +169,7 @@ def fetch_ci_logs(arguments: dict[str, Any]) -> dict[str, Any]:
             "truncated": truncated,
         }
 
-    except Exception as exc:
+    except (GitHubAPIError, OSError, ValueError) as exc:
         return {
             "success": False,
             "error": f"{type(exc).__name__}: {exc}",

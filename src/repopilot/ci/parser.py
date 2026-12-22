@@ -9,7 +9,6 @@ import yaml
 
 from repopilot.ci.signals import FailureSignal
 
-
 DEFAULT_PATTERNS_PATH = Path(__file__).with_name("patterns.yaml")
 MAX_LOG_CHARS = 1_000_000
 MAX_SIGNALS = 100
@@ -39,7 +38,7 @@ def _load_patterns(path: Path) -> list[dict[str, Any]]:
     if not isinstance(data, dict) or not isinstance(
         data.get("patterns"), list
     ):
-        raise ValueError(
+        raise TypeError(
             "CI patterns YAML must contain a 'patterns' list."
         )
 
@@ -47,7 +46,7 @@ def _load_patterns(path: Path) -> list[dict[str, Any]]:
 
     for item in data["patterns"]:
         if not isinstance(item, dict):
-            raise ValueError("Each CI pattern must be a mapping.")
+            raise TypeError("Each CI pattern must be a mapping.")
 
         pattern_type = item.get("type")
         message = item.get("message")
